@@ -83,6 +83,16 @@
                 <button onclick="installApp()" class="app-btn-press bg-teal-600 hover:bg-teal-700 text-white px-3 py-2 rounded-xl text-[11px] font-extrabold shrink-0">Yükle</button>
             </section>
 
+            <!-- Android uygulaması indirme (yalnız web'de, Android telefonlarda) -->
+            <a id="apkDownloadCard" href="https://github.com/mtuyar/takiple-ogretmen/releases/latest/download/Takiple.apk" class="hidden app-card app-btn-press p-4 flex items-center gap-3 border-emerald-200 bg-emerald-50/60">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-extrabold text-emerald-950">Android uygulamasını indir</div>
+                    <div class="text-[11px] font-medium text-emerald-800/80">Veriler uygulamanın kendi hafızasında durur.</div>
+                </div>
+                <i class="fa-solid fa-download text-emerald-700"></i>
+            </a>
+
             <!-- Modüller -->
             <section>
                 <h3 class="section-title">Modüller</h3>
@@ -800,9 +810,13 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="printA4BookQrSheet()" class="app-btn-press bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-2xl transition flex items-center gap-1.5 shadow-xs">
+                    <button type="button" onclick="exportA4QrPdf()" class="app-btn-press bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-2xl transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>PDF</span>
+                    </button>
+                    <button type="button" id="a4PrintBtn" onclick="printA4BookQrSheet()" class="app-btn-press bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-2xl transition flex items-center gap-1.5 shadow-xs">
                         <i class="fa-solid fa-print"></i>
-                        <span>A4 Yazdır</span>
+                        <span>Yazdır</span>
                     </button>
                     <button type="button" onclick="closeA4BookQrPrintModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
                         <i class="fa-solid fa-xmark text-sm"></i>
@@ -1361,20 +1375,20 @@
             <div class="flex items-center gap-3 mb-4">
                 <div id="fileSaveIcon" class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-file-excel"></i></div>
                 <div class="min-w-0">
-                    <h3 class="font-extrabold text-slate-800 text-sm">Dosya hazır</h3>
+                    <h3 id="fileSaveTitle" class="font-extrabold text-slate-800 text-sm">Dosya hazır</h3>
                     <p id="fileSaveName" class="text-[11px] font-semibold text-slate-500 break-all"></p>
                 </div>
             </div>
             <div class="grid grid-cols-1 gap-2">
-                <button onclick="fileSaveDownload()" class="app-btn-press w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition">
+                <button id="fileSaveDownloadBtn" onclick="fileSaveDownload()" class="app-btn-press w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition">
                     <i class="fa-solid fa-download"></i><span>Telefona İndir</span>
                 </button>
                 <button id="fileSaveShareBtn" onclick="fileSaveShare()" class="app-btn-press w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition">
                     <i class="fa-solid fa-share-nodes"></i><span>Paylaş (WhatsApp, Drive, E-posta…)</span>
                 </button>
-                <button onclick="closeFileSaveModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-2xl transition">Vazgeç</button>
+                <button id="fileSaveCloseBtn" onclick="closeFileSaveModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-2xl transition">Vazgeç</button>
             </div>
-            <p class="text-[10.5px] text-slate-400 font-medium mt-3 leading-relaxed">İndirilen dosyalar telefonun <strong>İndirilenler (Download)</strong> klasörüne kaydedilir. Bilgisayara atmak için “Paylaş” ile kendinize WhatsApp/e-posta ile gönderebilirsiniz.</p>
+            <p id="fileSaveHint" class="text-[10.5px] text-slate-400 font-medium mt-3 leading-relaxed">İndirilen dosyalar telefonun <strong>İndirilenler (Download)</strong> klasörüne kaydedilir. Bilgisayara atmak için “Paylaş” ile kendinize WhatsApp/e-posta ile gönderebilirsiniz.</p>
         </div>
     </div>
 
@@ -1437,8 +1451,8 @@
     <!-- GÜNCELLEME BANDI -->
     <div id="updateBanner" class="hidden fixed inset-x-3 z-[90] max-w-md mx-auto bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);">
         <i class="fa-solid fa-wand-magic-sparkles text-teal-300"></i>
-        <div class="flex-1 text-xs font-bold">Yeni sürüm hazır</div>
-        <button onclick="applyAppUpdate()" class="bg-teal-500 hover:bg-teal-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">Güncelle</button>
+        <div id="updateBannerText" class="flex-1 text-xs font-bold">Yeni sürüm hazır</div>
+        <button id="updateBannerBtn" onclick="applyAppUpdate()" class="bg-teal-500 hover:bg-teal-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">Güncelle</button>
     </div>
 
     <!-- TOAST NOTIFICATION -->

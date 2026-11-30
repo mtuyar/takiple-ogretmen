@@ -57,7 +57,8 @@ const appJs = read('src/app.js').replace('__APP_VERSION__', version);
 const vendor = [
   { name: 'xlsx.full.min.js', code: fs.readFileSync(nm('xlsx/dist/xlsx.full.min.js'), 'utf8') },
   { name: 'qrcode.min.js', code: read('src/vendor/qrcode.min.js') },
-  { name: 'html5-qrcode.min.js', code: fs.readFileSync(nm('html5-qrcode/html5-qrcode.min.js'), 'utf8') }
+  { name: 'html5-qrcode.min.js', code: fs.readFileSync(nm('html5-qrcode/html5-qrcode.min.js'), 'utf8') },
+  { name: 'jspdf.umd.min.js', code: fs.readFileSync(nm('jspdf/dist/jspdf.umd.min.js'), 'utf8').replace(/\n\/\/# sourceMappingURL=.*$/m, '') }
 ];
 
 const head = read('src/head.part.html');
@@ -167,6 +168,19 @@ const singleHead = `${iconPng}\n    <style>${inlineCss}</style>`;
 const singleScripts = vendor.map(v => `<script>${safeInline(v.code)}</script>`).join('\n') + `\n<script>${safeInline(appJs)}</script>`;
 const singleHtml = head.replace('<!--BUILD:HEAD-->', singleHead) + '\n' + body + '\n' + singleScripts + '\n</body>\n</html>\n';
 fs.writeFileSync(path.join(dist, 'takiple-tek-dosya.html'), singleHtml);
+
+// ---------- 3) Android uygulaması için web klasörü (Capacitor) ----------
+const appDir = r('dist-app');
+fs.rmSync(appDir, { recursive: true, force: true });
+fs.cpSync(dist, appDir, { recursive: true, filter: src => !src.endsWith('takiple-tek-dosya.html') && !src.endsWith('sw.js') && !src.endsWith('manifest.webmanifest') });
+
+// Uygulama içi güncelleme kontrolü bu dosyayı okur
+const apkInfo = {
+  version,
+  apk: 'https://github.com/mtuyar/takiple-ogretmen/releases/latest/download/Takiple.apk',
+  notes: pkg.takipleNotes || ''
+};
+fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify(apkInfo, null, 2));
 
 const kb = p => (fs.statSync(path.join(dist, p)).size / 1024).toFixed(0) + ' KB';
 console.log(`\nTakiple ${version} derlendi (build ${buildId})`);

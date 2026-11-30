@@ -42,3 +42,28 @@ Sürüm numarası `package.json` → `version`.
 - `takiple_snapshot_v1`: yedek yükleme/sıfırlama öncesi otomatik kopya
 
 Yedek dosyası (`takiple_yedek_*.json`) v1 ile uyumludur: kök nesne yine `state`, kitaplar `takipleBooks` alanında.
+
+## Android uygulaması (APK)
+
+```bash
+npm run apk     # web derle → Capacitor senkronla → imzalı APK: release/Takiple.apk
+```
+
+- Paket adı `com.mtuyar.takiple`, sürüm `package.json` → `version` (2.1.0 → versionCode 20100). **Her yeni APK'da sürümü artır.**
+- Veriler uygulamanın kendi hafızasında (WebView localStorage) durur, Chrome'dan bağımsızdır. Uygulama silinirse gider; güncelleme kurulumunda kalır.
+- Excel, PDF ve yedekler telefonda **Belgeler/Takiple** klasörüne kaydedilir, “Paylaş” ile WhatsApp/Drive/e-postaya gönderilir.
+- Sesli komut telefonun kendi ses tanımasını kullanır (`@capacitor-community/speech-recognition`, `scripts/patch_plugins.mjs` ile yamalı).
+- A4 karekod etiketleri telefonda PDF olarak üretilir.
+
+### Yeni APK yayınlama
+1. `package.json` sürümünü artır (ör. 2.1.1)
+2. `npm run apk`
+3. `gh release create v2.1.1 release/Takiple.apk --title "Takiple 2.1.1" --notes "..."`
+4. `git push`: site güncellenir, `version.json` yeni sürümü gösterir, uygulama açılınca “Yeni sürüm hazır → İndir” bandı çıkar.
+
+### İmza anahtarı (ÇOK ÖNEMLİ)
+- Dosya: `~/.android/keystores/takiple-release.jks` (repoda yok)
+- Şifre: Anahtarlık → `TAKIPLE_ANDROID_KEYSTORE_PASSWORD`
+- Anahtarın kendisinin yedeği: Anahtarlık → `TAKIPLE_ANDROID_KEYSTORE_B64`
+  (geri almak: `anahtarlik al TAKIPLE_ANDROID_KEYSTORE_B64 | base64 -d > ~/.android/keystores/takiple-release.jks`)
+- Anahtar kaybolursa yeni APK eskisinin üzerine kurulamaz; kullanıcı yedek alıp uygulamayı silip yeniden kurmak zorunda kalır.

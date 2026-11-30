@@ -1,0 +1,13 @@
+{
+  "appId": "com.mtuyar.takiple",
+  "appName": "Takiple",
+  "webDir": "dist-app",
+  "android": {
+    "backgroundColor": "#F3F6F8",
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}

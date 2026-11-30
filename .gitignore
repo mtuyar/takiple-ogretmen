@@ -3,3 +3,10 @@ build/
 dist/
 original.html
 .DS_Store
+dist-app/
+android/app/build/
+android/build/
+android/.gradle/
+*.jks
+*.keystore
+release/

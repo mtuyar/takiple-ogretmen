@@ -166,6 +166,213 @@ function safeFileName(name) {
     return String(name).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_');
 }
 
+// =========================================================
+// ANDROID UYGULAMASI (Capacitor) KÖPRÜSÜ
+// =========================================================
+const IS_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+const UPDATE_INFO_URL = 'https://mtuyar.github.io/takiple-ogretmen/version.json';
+
+function nativePlugin(name) {
+    return IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null;
+}
+
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+}
+
+// Dosyayı telefonun Belgeler/Takiple klasörüne yazar; olmazsa uygulama önbelleğine yazar (yalnız paylaşılabilir)
+async function nativeSaveFile(blob, filename) {
+    const fs = nativePlugin('Filesystem');
+    const data = await blobToBase64(blob);
+    try {
+        if (fs.checkPermissions) {
+            const perm = await fs.checkPermissions();
+            if (perm.publicStorage !== 'granted') await fs.requestPermissions();
+        }
+        const res = await fs.writeFile({ path: `Takiple/${filename}`, data, directory: 'DOCUMENTS', recursive: true });
+        // Dosyalar uygulamasında ve dosya seçicide hemen görünsün
+        const scanner = nativePlugin('MediaScanner');
+        if (scanner) scanner.scan({ path: res.uri }).catch(() => {});
+        return { uri: res.uri, public: true };
+    } catch (err) {
+        console.warn('Belgeler klasörüne yazılamadı, önbelleğe yazılıyor:', err);
+        const res = await fs.writeFile({ path: filename, data, directory: 'CACHE', recursive: true });
+        return { uri: res.uri, public: false };
+    }
+}
+
+async function nativeShareFile(uri, filename) {
+    const share = nativePlugin('Share');
+    await share.share({ title: filename, files: [uri], dialogTitle: 'Dosyayı gönder' });
+}
+
+function compareVersions(a, b) {
+    const pa = String(a).split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b).split('.').map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+    }
+    return 0;
+}
+
+// Uygulama açılınca GitHub'daki sürüme bakar; yenisi varsa "İndir" bandı gösterir
+async function checkNativeUpdate() {
+    try {
+        const res = await fetch(UPDATE_INFO_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const info = await res.json();
+        if (!info || !info.version || !info.apk || compareVersions(info.version, APP_VERSION) <= 0) return;
+        const meta = readMeta();
+        if (meta.dismissedUpdate === info.version && Date.now() - (meta.dismissedAt || 0) < 3 * 86400000) return;
+        document.getElementById('updateBannerText').textContent = `Yeni sürüm ${info.version} hazır`;
+        const btn = document.getElementById('updateBannerBtn');
+        btn.textContent = 'İndir';
+        btn.onclick = () => {
+            writeMeta({ dismissedUpdate: info.version, dismissedAt: Date.now() });
+            document.getElementById('updateBanner')?.classList.add('hidden');
+            showToast('İndirme bitince dosyaya dokunup "Güncelle" deyin. Verileriniz korunur.', 'info');
+            window.location.href = info.apk;
+        };
+        document.getElementById('updateBanner')?.classList.remove('hidden');
+    } catch (e) {
+        // internet yoksa sessizce geç
+    }
+}
+
+function setupNativeApp() {
+    document.documentElement.classList.add('is-native');
+    document.getElementById('a4PrintBtn')?.classList.add('hidden');
+
+    const app = nativePlugin('App');
+    if (app && app.addListener) {
+        app.addListener('backButton', () => {
+            const modal = getTopOpenModal();
+            if (modal) return closeModalElement(modal);
+            if (state.activeModule !== 'yonetim') return switchModule('yonetim');
+            app.exitApp();
+        });
+        // Uygulamaya geri dönülünce güncelleme kontrolü
+        app.addListener('resume', () => checkNativeUpdate());
+    }
+    setTimeout(checkNativeUpdate, 1500);
+}
+
+// =========================================================
+// A4 KAREKOD ETİKETLERİ → PDF (telefonda yazdırma olmadığı için; bilgisayarda da işe yarar)
+// =========================================================
+function qrCanvasFor(text, size) {
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(holder);
+    new QRCode(holder, { text, width: size, height: size, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    const canvas = holder.querySelector('canvas');
+    holder.remove();
+    return canvas;
+}
+
+function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let line = '';
+    words.forEach(w => {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+        } else {
+            line = test;
+        }
+    });
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+        lines.length = maxLines;
+        let last = lines[maxLines - 1];
+        while (ctx.measureText(last + '…').width > maxWidth && last.length > 1) last = last.slice(0, -1);
+        lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+}
+
+async function exportA4QrPdf() {
+    if (!bookCatalog.length) return showToast('Önce kitap ekleyin.', 'warning');
+    if (!window.jspdf || typeof QRCode === 'undefined') return showToast('PDF modülü yüklenemedi.', 'warning');
+    showToast('PDF hazırlanıyor…', 'info');
+    try {
+        await document.fonts.load('800 20px "Plus Jakarta Sans"');
+        await document.fonts.load('600 20px "Plus Jakarta Sans"');
+    } catch (e) {}
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    const PX = 10; // mm başına piksel (≈254 dpi)
+    const margin = 8, gap = 4, cols = 3, headerH = 12;
+    const cardW = (210 - margin * 2 - gap * (cols - 1)) / cols;
+    const cardH = 28;
+    const rowsPerPage = Math.floor((297 - margin * 2 - headerH + gap) / (cardH + gap));
+    const perPage = rowsPerPage * cols;
+    const font = (w, mm) => `${w} ${mm * PX}px "Plus Jakarta Sans", sans-serif`;
+    const pages = Math.ceil(bookCatalog.length / perPage);
+
+    for (let pageIdx = 0; pageIdx < pages; pageIdx++) {
+        if (pageIdx > 0) doc.addPage();
+        // Sayfa başlığı
+        const hc = document.createElement('canvas');
+        hc.width = (210 - margin * 2) * PX; hc.height = headerH * PX;
+        const h = hc.getContext('2d');
+        h.fillStyle = '#ffffff'; h.fillRect(0, 0, hc.width, hc.height);
+        h.fillStyle = '#475569'; h.font = font(700, 2.6);
+        h.fillText(`${state.academicYear} • ${state.lessonName}`.toLocaleUpperCase('tr-TR'), 0, 3.2 * PX);
+        h.fillStyle = '#0f172a'; h.font = font(800, 4);
+        h.fillText('KİTAP KAREKOD ETİKETLERİ', 0, 8.4 * PX);
+        h.fillStyle = '#334155'; h.font = font(700, 2.8); h.textAlign = 'right';
+        h.fillText(`Sayfa ${pageIdx + 1}/${pages} • ${bookCatalog.length} kitap`, hc.width, 8.4 * PX);
+        h.fillStyle = '#cbd5e1'; h.fillRect(0, hc.height - 2, hc.width, 2);
+        doc.addImage(hc, 'PNG', margin, margin, 210 - margin * 2, headerH);
+
+        bookCatalog.slice(pageIdx * perPage, (pageIdx + 1) * perPage).forEach((book, i) => {
+            const globalIdx = pageIdx * perPage + i;
+            const col = i % cols, row = Math.floor(i / cols);
+            const x = margin + col * (cardW + gap);
+            const y = margin + headerH + 3 + row * (cardH + gap);
+
+            const c = document.createElement('canvas');
+            c.width = Math.round(cardW * PX); c.height = Math.round(cardH * PX);
+            const g = c.getContext('2d');
+            g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+            g.setLineDash([12, 8]); g.strokeStyle = '#64748b'; g.lineWidth = 3;
+            g.beginPath();
+            if (g.roundRect) g.roundRect(2, 2, c.width - 4, c.height - 4, 22); else g.rect(2, 2, c.width - 4, c.height - 4);
+            g.stroke();
+
+            const qrSize = (cardH - 6) * PX;
+            const qr = qrCanvasFor(`BOOK|${book.id}`, 256);
+            g.imageSmoothingEnabled = false;
+            if (qr) g.drawImage(qr, c.width - qrSize - 3 * PX, 3 * PX, qrSize, qrSize);
+
+            const textW = c.width - qrSize - 9 * PX;
+            g.textAlign = 'left';
+            g.fillStyle = '#64748b'; g.font = font(800, 2.3);
+            g.fillText(`#${globalIdx + 1} • ${book.pages} sayfa`, 3 * PX, 5.6 * PX);
+            g.fillStyle = '#0f172a'; g.font = font(800, 3.3);
+            const titleLines = wrapCanvasText(g, book.title, textW, 3);
+            titleLines.forEach((ln, li) => g.fillText(ln, 3 * PX, (10.4 + li * 4.1) * PX));
+            g.fillStyle = '#475569'; g.font = font(600, 2.6);
+            const authorLine = wrapCanvasText(g, book.author || '', textW, 1)[0] || '';
+            g.fillText(authorLine, 3 * PX, (10.4 + titleLines.length * 4.1 + 0.8) * PX);
+
+            doc.addImage(c, 'PNG', x, y, cardW, cardH);
+        });
+    }
+
+    const blob = doc.output('blob');
+    offerFile(new Blob([blob], { type: 'application/pdf' }), `Kitap_Karekodlari_${todayStr()}.pdf`, 'pdf');
+}
+
 let activeTargetCell = null;
 let activeHomeworkNoteDate = null;
 let pendingConfirmAction = null;
@@ -196,8 +403,12 @@ window.addEventListener('DOMContentLoaded', () => {
     switchModule('yonetim');
     setupFlyingTooltip();
     setupModalBehaviour();
-    setupBackButton();
-    setupPwa();
+    if (IS_NATIVE) {
+        setupNativeApp();
+    } else {
+        setupBackButton();
+        setupPwa();
+    }
 
     const versionLabel = document.getElementById('appVersionLabel');
     if (versionLabel) versionLabel.textContent = 'v' + APP_VERSION;
@@ -330,7 +541,8 @@ let pendingFile = null;
 
 const FILE_KIND_ICONS = {
     excel: { icon: 'fa-file-excel', cls: 'bg-emerald-50 text-emerald-600' },
-    backup: { icon: 'fa-shield-halved', cls: 'bg-sky-50 text-sky-600' }
+    backup: { icon: 'fa-shield-halved', cls: 'bg-sky-50 text-sky-600' },
+    pdf: { icon: 'fa-file-pdf', cls: 'bg-rose-50 text-rose-600' }
 };
 
 function canShareFile(file) {
@@ -341,9 +553,41 @@ function canShareFile(file) {
     }
 }
 
-function offerFile(blob, filename, kind = 'excel') {
+function setFileSaveIcon(kind) {
+    const kindInfo = FILE_KIND_ICONS[kind] || FILE_KIND_ICONS.excel;
+    const iconBox = document.getElementById('fileSaveIcon');
+    if (iconBox) {
+        iconBox.className = `w-11 h-11 rounded-2xl ${kindInfo.cls} flex items-center justify-center text-lg shrink-0`;
+        iconBox.innerHTML = `<i class="fa-solid ${kindInfo.icon}"></i>`;
+    }
+}
+
+async function offerFile(blob, filename, kind = 'excel') {
     const file = new File([blob], filename, { type: blob.type });
     pendingFile = { blob, file, filename, kind };
+
+    // Android uygulaması: önce telefona kaydet, sonra paylaşma seçeneği sun
+    if (IS_NATIVE) {
+        try {
+            const saved = await nativeSaveFile(blob, filename);
+            pendingFile.nativeUri = saved.uri;
+            if (saved.public) onFileDelivered();
+            setFileSaveIcon(kind);
+            document.getElementById('fileSaveTitle').textContent = saved.public ? 'Telefona kaydedildi' : 'Dosya hazır';
+            document.getElementById('fileSaveName').textContent = filename;
+            document.getElementById('fileSaveDownloadBtn').classList.add('hidden');
+            document.getElementById('fileSaveShareBtn').classList.remove('hidden');
+            document.getElementById('fileSaveCloseBtn').textContent = 'Tamam';
+            document.getElementById('fileSaveHint').innerHTML = saved.public
+                ? 'Dosya <strong>Belgeler › Takiple</strong> klasöründe (telefonun <strong>Dosyalar</strong> uygulamasından açabilirsiniz). Bilgisayara atmak için “Paylaş” ile kendinize WhatsApp/e-posta ile gönderebilirsiniz.'
+                : 'Bu telefonda klasöre kaydedilemedi. “Paylaş” ile Drive, WhatsApp veya e-postaya gönderin.';
+            document.getElementById('fileSaveModal')?.classList.remove('hidden');
+        } catch (err) {
+            console.error('Native save failed:', err);
+            showToast('Dosya kaydedilemedi: ' + (err && err.message ? err.message : err), 'warning');
+        }
+        return;
+    }
 
     // Paylaşım desteklenmiyorsa (ör. bilgisayar) doğrudan indir
     if (!canShareFile(file)) {
@@ -351,12 +595,7 @@ function offerFile(blob, filename, kind = 'excel') {
         return;
     }
 
-    const kindInfo = FILE_KIND_ICONS[kind] || FILE_KIND_ICONS.excel;
-    const iconBox = document.getElementById('fileSaveIcon');
-    if (iconBox) {
-        iconBox.className = `w-11 h-11 rounded-2xl ${kindInfo.cls} flex items-center justify-center text-lg shrink-0`;
-        iconBox.innerHTML = `<i class="fa-solid ${kindInfo.icon}"></i>`;
-    }
+    setFileSaveIcon(kind);
     document.getElementById('fileSaveName').textContent = filename;
     document.getElementById('fileSaveModal')?.classList.remove('hidden');
 }
@@ -386,11 +625,20 @@ function fileSaveDownload() {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     onFileDelivered();
     closeFileSaveModal();
-    showToast(kind === 'backup' ? 'Yedek dosyası İndirilenler klasörüne kaydedildi.' : 'Excel dosyası İndirilenler klasörüne kaydedildi.', 'success');
+    showToast(kind === 'backup' ? 'Yedek dosyası İndirilenler klasörüne kaydedildi.' : kind === 'pdf' ? 'PDF İndirilenler klasörüne kaydedildi.' : 'Excel dosyası İndirilenler klasörüne kaydedildi.', 'success');
 }
 
 async function fileSaveShare() {
     if (!pendingFile) return;
+    if (IS_NATIVE && pendingFile.nativeUri) {
+        try {
+            await nativeShareFile(pendingFile.nativeUri, pendingFile.filename);
+            onFileDelivered();
+        } catch (err) {
+            if (!/cancel/i.test(String(err && err.message))) showToast('Paylaşılamadı.', 'warning');
+        }
+        return;
+    }
     try {
         await navigator.share({ files: [pendingFile.file], title: pendingFile.filename });
         onFileDelivered();
@@ -410,6 +658,9 @@ let deferredInstallPrompt = null;
 let waitingServiceWorker = null;
 
 function setupPwa() {
+    if (/Android/i.test(navigator.userAgent)) {
+        document.getElementById('apkDownloadCard')?.classList.remove('hidden');
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -803,6 +1054,7 @@ function closeA4BookQrPrintModal() {
 }
 
 function printA4BookQrSheet() {
+    if (IS_NATIVE) return exportA4QrPdf();
     document.body.classList.add('printing-a4-book-qr');
     const cleanup = () => {
         document.body.classList.remove('printing-a4-book-qr');
@@ -1251,6 +1503,10 @@ function toggleVoiceRecognition() {
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition && nativePlugin('SpeechRecognition')) {
+        nativeVoiceRecognition();
+        return;
+    }
     if (!SpeechRecognition) {
         if (statusLabel) {
             statusLabel.textContent = 'Tarayıcı ses tanımayı desteklemiyor; komutu aşağıya yazabilirsiniz.';
@@ -1294,6 +1550,38 @@ function toggleVoiceRecognition() {
         console.error('Speech start failed:', err);
         stopVoiceRecognition();
         showToast('Mikrofon başlatılamadı.', 'warning');
+    }
+}
+
+// Android uygulamasında (WebView'de tarayıcı ses tanıma yok) telefonun kendi ses tanıması
+async function nativeVoiceRecognition() {
+    const sr = nativePlugin('SpeechRecognition');
+    const statusLabel = document.getElementById('voiceStatusLabel');
+    const input = document.getElementById('voiceCommandInput');
+    try {
+        const { available } = await sr.available();
+        if (!available) {
+            if (statusLabel) statusLabel.textContent = 'Bu telefonda ses tanıma yok; komutu aşağıya yazabilir veya klavyedeki mikrofonu kullanabilirsiniz.';
+            return;
+        }
+        const perm = await sr.requestPermissions();
+        if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
+            if (statusLabel) statusLabel.textContent = 'Mikrofon izni verilmedi.';
+            return;
+        }
+        if (statusLabel) statusLabel.textContent = 'Dinleniyor...';
+        const result = await sr.start({ language: 'tr-TR', maxResults: 1, prompt: 'Örn: Ali Yılmaz ödev artı', partialResults: false, popup: true });
+        const transcript = (result && result.matches && result.matches[0]) || '';
+        if (!transcript) {
+            if (statusLabel) statusLabel.textContent = 'Ses algılanamadı, tekrar deneyin.';
+            return;
+        }
+        if (input) input.value = transcript;
+        if (statusLabel) statusLabel.textContent = `Algılandı: "${transcript}"`;
+        executeVoiceCommandText(transcript);
+    } catch (err) {
+        console.error('Native speech error:', err);
+        if (statusLabel) statusLabel.textContent = 'Ses algılanamadı, tekrar deneyin veya yazın.';
     }
 }
 
@@ -1614,7 +1902,9 @@ function renderBackupStatus() {
     if (!meta.lastBackupAt) {
         tone = 'amber';
         titleText = 'Henüz yedek alınmadı';
-        bodyText = 'Telefon değişirse ya da tarayıcı verisi silinirse kayıtlar kaybolur.';
+        bodyText = IS_NATIVE
+            ? 'Telefon değişirse ya da uygulama silinirse kayıtlar kaybolur.'
+            : 'Telefon değişirse ya da tarayıcı verisi silinirse kayıtlar kaybolur.';
     } else {
         const days = Math.floor((Date.now() - meta.lastBackupAt) / 86400000);
         const when = days === 0 ? 'bugün' : days === 1 ? 'dün' : `${days} gün önce`;
