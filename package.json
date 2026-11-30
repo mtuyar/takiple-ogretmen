@@ -1,0 +1,17 @@
+{
+  "name": "takiple",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "npx --yes serve dist -l 4173"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19",
+    "xlsx": "0.18.5",
+    "html5-qrcode": "2.3.8",
+    "@fontsource/plus-jakarta-sans": "5.3.0",
+    "@fortawesome/fontawesome-free": "6.7.2"
+  }
+}

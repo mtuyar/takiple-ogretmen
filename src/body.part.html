@@ -1,0 +1,1450 @@
+<body class="h-full flex flex-col overflow-hidden bg-app text-slate-700" id="appBody">
+
+    <!-- SOFT TOP APP BAR -->
+    <header class="app-header">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <button onclick="switchModule('yonetim')" class="flex items-center gap-2.5 min-w-0 text-left">
+                <div class="brand-mark">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="topBarTitle" class="font-extrabold text-[15px] md:text-lg text-slate-800 tracking-tight leading-tight truncate">𝒯𝓪𝓀𝒾𝓅𝓁ℯ ✍️</h1>
+                    <p id="topBarSubtitle" class="text-[11px] font-semibold text-slate-400 truncate">2026/2027 • Türkçe Dersi</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="topVoiceBtn" onclick="openVoiceCommandModal()" title="Sesli Komut" aria-label="Sesli Komut" class="icon-btn app-btn-press bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200/80">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+                <button onclick="openQrSystemModal()" title="Karekod (QR)" aria-label="Karekod" class="icon-btn app-btn-press bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200/80">
+                    <i class="fa-solid fa-qrcode"></i>
+                </button>
+                <label class="class-chip">
+                    <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+                    <select id="classSelect" onchange="changeClass()" aria-label="Aktif sınıf" class="bg-transparent text-teal-900 font-extrabold text-xs md:text-sm focus:outline-none cursor-pointer max-w-[92px]"></select>
+                </label>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 0: YÖNETİM & KONTROL PANELİ                          -->
+    <!-- ========================================================= -->
+    <main id="viewYonetim" class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
+        <div class="max-w-3xl mx-auto space-y-5">
+
+            <!-- Öğretmen kartı -->
+            <section class="hero-card">
+                <div class="flex items-start justify-between gap-3 relative z-10">
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 text-white/90 mb-2" id="dashYearBadge">2026/2027 Eğitim Yılı</span>
+                        <h2 class="text-xl font-extrabold text-white leading-snug truncate" id="dashTeacherName">Öğretmen</h2>
+                        <p class="text-xs font-bold text-teal-100/90 tracking-wide" id="dashLessonName">DERS</p>
+                    </div>
+                    <button onclick="openTeacherModal()" class="app-btn-press bg-white/15 hover:bg-white/25 text-white border border-white/20 px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                        <i class="fa-solid fa-pen text-[11px]"></i>
+                        <span>Düzenle</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mt-4 relative z-10">
+                    <button onclick="openManageClassesModal()" class="hero-stat app-btn-press">
+                        <div class="hero-stat-label">Aktif Sınıf</div>
+                        <div class="hero-stat-value" id="dashActiveClassStat">-</div>
+                    </button>
+                    <button onclick="openStudentModal()" class="hero-stat app-btn-press">
+                        <div class="hero-stat-label">Öğrenci</div>
+                        <div class="hero-stat-value" id="dashStudentCountStat">0</div>
+                    </button>
+                    <button onclick="openManageClassesModal()" class="hero-stat app-btn-press">
+                        <div class="hero-stat-label">Sınıf</div>
+                        <div class="hero-stat-value" id="dashTotalClassesStat">0</div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Yedek durumu -->
+            <section id="backupStatusCard" class="rounded-2xl border px-4 py-3 flex items-center gap-3">
+                <div id="backupStatusIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="flex-1 min-w-0">
+                    <div id="backupStatusTitle" class="text-xs font-extrabold">Yedek durumu</div>
+                    <div id="backupStatusText" class="text-[11px] font-medium opacity-80"></div>
+                </div>
+                <button onclick="exportBackupData()" class="app-btn-press bg-white/90 hover:bg-white border border-current/10 px-3 py-2 rounded-xl text-[11px] font-extrabold shrink-0 shadow-sm">Yedekle</button>
+            </section>
+
+            <!-- Uygulamayı yükle -->
+            <section id="installAppCard" class="hidden app-card p-4 flex items-center gap-3 border-teal-200 bg-teal-50/60">
+                <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-extrabold text-teal-950">Telefona uygulama olarak yükle</div>
+                    <div class="text-[11px] font-medium text-teal-800/80">Ana ekranda simgesi olur, internetsiz de açılır.</div>
+                </div>
+                <button onclick="installApp()" class="app-btn-press bg-teal-600 hover:bg-teal-700 text-white px-3 py-2 rounded-xl text-[11px] font-extrabold shrink-0">Yükle</button>
+            </section>
+
+            <!-- Modüller -->
+            <section>
+                <h3 class="section-title">Modüller</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <button onclick="switchModule('sinif')" class="app-card app-btn-press p-3 flex flex-col items-start gap-2 hover:border-teal-300 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-teal-100/80 text-teal-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-[12px] font-extrabold text-slate-800 leading-tight">Sınıf Değerlendirme</div>
+                            <div id="dashStatSinif" class="text-[10.5px] font-semibold text-slate-400 truncate mt-0.5">&nbsp;</div>
+                        </div>
+                    </button>
+                    <button onclick="switchModule('konusma')" class="app-card app-btn-press p-3 flex flex-col items-start gap-2 hover:border-sky-300 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100/80 text-sky-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-[12px] font-extrabold text-slate-800 leading-tight">Konuşma Sınavı</div>
+                            <div id="dashStatKonusma" class="text-[10.5px] font-semibold text-slate-400 truncate mt-0.5">&nbsp;</div>
+                        </div>
+                    </button>
+                    <button onclick="switchModule('katilim')" class="app-card app-btn-press p-3 flex flex-col items-start gap-2 hover:border-amber-300 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-hand-holding-heart"></i>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-[12px] font-extrabold text-slate-800 leading-tight">Ders Katılımı</div>
+                            <div id="dashStatKatilim" class="text-[10.5px] font-semibold text-slate-400 truncate mt-0.5">&nbsp;</div>
+                        </div>
+                    </button>
+                    <button onclick="switchModule('kitap')" class="app-card app-btn-press p-3 flex flex-col items-start gap-2 hover:border-emerald-300 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100/80 text-emerald-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-[12px] font-extrabold text-slate-800 leading-tight">Kitap Okuma</div>
+                            <div id="dashStatKitap" class="text-[10.5px] font-semibold text-slate-400 truncate mt-0.5">&nbsp;</div>
+                        </div>
+                    </button>
+                    <button onclick="switchModule('raporlar')" class="app-card app-btn-press p-3 flex flex-col items-start gap-2 hover:border-indigo-300 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-100/80 text-indigo-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-[12px] font-extrabold text-slate-800 leading-tight">Raporlar & Excel</div>
+                            <div id="dashStatRapor" class="text-[10.5px] font-semibold text-slate-400 truncate mt-0.5">&nbsp;</div>
+                        </div>
+                    </button>
+                    <button onclick="openQrSystemModal('scan')" class="app-card app-btn-press p-3 flex flex-col items-start gap-2 hover:border-violet-300 transition text-left">
+                        <div class="w-9 h-9 rounded-xl bg-violet-100/80 text-violet-700 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-[12px] font-extrabold text-slate-800 leading-tight">Kitap QR Okut</div>
+                            <div class="text-[10.5px] font-semibold text-slate-400 truncate mt-0.5">Kamerayla hızlı kayıt</div>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Yönetim -->
+            <section>
+                <h3 class="section-title">Yönetim</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="openStudentModal()" class="app-card app-btn-press p-3.5 text-left flex items-center gap-3 hover:border-indigo-300 transition group">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-extrabold text-sm text-slate-800">Öğrenci Listesi</h4>
+                            <p class="text-[11px] text-slate-400 font-medium truncate mt-0.5">Ekle, sırala, toplu yapıştır</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+                    </button>
+                    <button onclick="openManageClassesModal()" class="app-card app-btn-press p-3.5 text-left flex items-center gap-3 hover:border-sky-300 transition group">
+                        <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-school"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-extrabold text-sm text-slate-800">Sınıf Yönetimi</h4>
+                            <p class="text-[11px] text-slate-400 font-medium truncate mt-0.5">Şube ekle, yeniden adlandır, sil</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+                    </button>
+                    <button onclick="openTeacherModal()" class="app-card app-btn-press p-3.5 text-left flex items-center gap-3 hover:border-teal-300 transition group">
+                        <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-id-card-clip"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-extrabold text-sm text-slate-800">Öğretmen & Ders</h4>
+                            <p class="text-[11px] text-slate-400 font-medium truncate mt-0.5">Ad, ders ve eğitim yılı</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+                    </button>
+                    <button onclick="openVoiceCommandModal()" class="app-card app-btn-press p-3.5 text-left flex items-center gap-3 hover:border-rose-300 transition group">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-extrabold text-sm text-slate-800">Sesli Komut</h4>
+                            <p class="text-[11px] text-slate-400 font-medium truncate mt-0.5">“Ali Yılmaz ödev artı”</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Veri Yedekleme -->
+            <section>
+                <h3 class="section-title">Veri Güvenliği &amp; Yedekleme</h3>
+                <div class="app-card p-4 space-y-3">
+                    <p class="text-xs text-slate-500 font-medium leading-relaxed">
+                        Tüm veriler yalnızca <strong class="text-slate-700">bu cihazda</strong> saklanır. Yedek dosyası sınıflar, notlar, konuşma/katılım puanları ve <strong class="text-slate-700">kitap kayıtlarının tamamını</strong> içerir. Haftada bir yedek alıp bilgisayara veya Drive'a atmanız önerilir.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportBackupData()" class="app-btn-press bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 py-3 px-3 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-cloud-arrow-down text-sky-600 text-sm"></i>
+                            <span>Yedek Al</span>
+                        </button>
+                        <label class="app-btn-press bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 py-3 px-3 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-600 text-sm"></i>
+                            <span>Yedekten Yükle</span>
+                            <input type="file" id="importFile" accept=".json,application/json,text/plain" onchange="importBackupData(event)" class="hidden">
+                        </label>
+                    </div>
+                    <button id="restoreSnapshotBtn" onclick="promptRestoreSnapshot()" class="hidden w-full app-btn-press bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 py-2.5 px-3 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
+                        <span id="restoreSnapshotLabel">Son yükleme/sıfırlama öncesine dön</span>
+                    </button>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <span id="storageInfoText" class="text-[10.5px] font-semibold text-slate-400"></span>
+                        <button onclick="promptResetData()" class="text-[11px] font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-rose-50 transition">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Tüm Verileri Sıfırla</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <p class="text-center text-[10.5px] font-semibold text-slate-400 pb-2">Takiple <span id="appVersionLabel"></span> • Veriler yalnızca bu cihazda</p>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: SINIF DEĞERLENDİRME MODÜLÜ                        -->
+    <!-- ========================================================= -->
+    <div id="moduleSinifWrapper" class="flex-1 flex flex-col overflow-hidden hidden">
+        <div class="toolbar">
+            <div class="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60">
+                <input type="date" id="newDateInput" class="bg-white border border-slate-200 text-slate-700 font-bold text-xs px-2.5 py-1.5 rounded-xl focus:outline-none">
+                <button onclick="addDateColumn()" class="app-btn-press bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-2xs">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tarih Ekle</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="openVoiceCommandModal()" class="app-btn-press bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1 transition shrink-0" title="Sesli Giriş">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>Ses</span>
+                </button>
+
+                <button onclick="openQrSystemModal('scan')" class="app-btn-press bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1 transition shrink-0" title="Karekod Okut">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>QR</span>
+                </button>
+
+                <button onclick="openCriteriaModal()" class="app-btn-press bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-sliders text-teal-600"></i>
+                    <span>Ölçütler</span>
+                </button>
+
+                <button onclick="openSymbolModal()" class="app-btn-press bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-icons text-sky-600"></i>
+                    <span>Semboller</span>
+                </button>
+
+                <button onclick="exportToExcel('sinif')" class="app-btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="flex-1 overflow-auto bg-app relative pb-24">
+            <table id="dailyTable" class="text-left border-separate border-spacing-0 bg-white">
+                <thead id="dailyTableHead"></thead>
+
+                <tbody id="studentTableBody" class="divide-y divide-slate-100">
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: KONUŞMA SINAVI MODÜLÜ                            -->
+    <!-- ========================================================= -->
+    <div id="moduleKonusmaWrapper" class="flex-1 flex flex-col overflow-hidden hidden">
+        <div class="toolbar">
+            <div class="flex items-center gap-1.5 bg-sky-50/80 px-2.5 py-1 rounded-2xl border border-sky-200/60">
+                <i class="fa-solid fa-file-lines text-sky-600 text-xs"></i>
+                <select id="speakingExamSelect" onchange="changeSpeakingExam(this.value)" class="bg-transparent text-sky-900 font-extrabold text-xs py-1 focus:outline-none cursor-pointer">
+                    <option value="1_1">1. Dönem 1. Konuşma</option>
+                    <option value="1_2">1. Dönem 2. Konuşma</option>
+                    <option value="2_1">2. Dönem 1. Konuşma</option>
+                    <option value="2_2">2. Dönem 2. Konuşma</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <input type="date" id="speakingExamDate" onchange="updateSpeakingExamDate()" class="bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs px-2 py-1.5 rounded-xl focus:outline-none">
+
+                <button onclick="openSpeakingTopicsModal()" class="app-btn-press bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-list-ul text-sky-600"></i>
+                    <span>Konular</span>
+                </button>
+
+                <button onclick="openSpeakingCriteriaModal()" class="app-btn-press bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-sliders text-amber-600"></i>
+                    <span>Ölçütler</span>
+                </button>
+
+                <button onclick="exportToExcel('konusma')" class="app-btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="flex-1 overflow-auto bg-app relative pb-28">
+            <div class="p-3">
+                <div class="app-card p-3 md:p-4 mb-3">
+                    <div class="bg-gradient-to-r from-sky-50 to-teal-50 border border-sky-100 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] font-bold text-sky-600 uppercase tracking-wider" id="speakingBannerSubtitle">
+                                2026/2027 EĞİTİM ÖĞRETİM YILI • TÜRKÇE DERSİ
+                            </div>
+                            <h2 class="text-sm md:text-base font-extrabold text-slate-800" id="speakingBannerTitle">
+                                8-E SINIFI 1. DÖNEM 1. KONUŞMA SINAVI
+                            </h2>
+                        </div>
+                        <div class="text-xs text-slate-500 font-semibold">
+                            Tarih: <strong id="speakingBannerDate" class="text-slate-800">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
+                    <table class="w-full text-left border-collapse bg-white text-xs min-w-max">
+                        <thead>
+                            <tr id="speakingHeaderRow" class="bg-slate-100 text-slate-700 font-extrabold">
+                            </tr>
+                        </thead>
+                        <tbody id="speakingStudentTableBody" class="divide-y divide-slate-100 font-semibold">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: DERS KATILIMI MODÜLÜ                              -->
+    <!-- ========================================================= -->
+    <div id="moduleKatilimWrapper" class="flex-1 flex flex-col overflow-hidden hidden">
+        <div class="toolbar">
+            <div class="flex items-center gap-1.5 bg-amber-50/80 px-2.5 py-1 rounded-2xl border border-amber-200/60">
+                <i class="fa-solid fa-star text-amber-500 text-xs"></i>
+                <select id="participationTermSelect" onchange="changeParticipationTerm(this.value)" class="bg-transparent text-amber-900 font-extrabold text-xs py-1 focus:outline-none cursor-pointer">
+                    <option value="1_1">1. Dönem 1. Katılım</option>
+                    <option value="1_2">1. Dönem 2. Katılım</option>
+                    <option value="1_3">1. Dönem 3. Katılım</option>
+                    <option value="2_1">2. Dönem 1. Katılım</option>
+                    <option value="2_2">2. Dönem 2. Katılım</option>
+                    <option value="2_3">2. Dönem 3. Katılım</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200">
+                    <input type="date" id="participationStartDate" onchange="updateParticipationExamDates()" class="bg-transparent text-slate-700 font-bold text-[11px] focus:outline-none">
+                    <span class="text-slate-400 font-bold">-</span>
+                    <input type="date" id="participationEndDate" onchange="updateParticipationExamDates()" class="bg-transparent text-slate-700 font-bold text-[11px] focus:outline-none">
+                </div>
+
+                <button onclick="openParticipationCriteriaModal()" class="app-btn-press bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-sliders text-amber-600"></i>
+                    <span>Ölçütler</span>
+                </button>
+
+                <button onclick="exportToExcel('katilim')" class="app-btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="flex-1 overflow-auto bg-app relative p-3 pb-28">
+            <div class="app-card p-3 md:p-4">
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50/60 border border-amber-100 p-3.5 rounded-2xl mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] font-bold text-amber-700 uppercase tracking-wider" id="partBannerSubtitle">
+                            2026/2027 EĞİTİM ÖĞRETİM YILI • TÜRKÇE DERSİ
+                        </div>
+                        <h2 class="text-sm md:text-base font-extrabold text-slate-800" id="partBannerTitle">
+                            8-E SINIFI 1. DÖNEM 1. KATILIM NOTU
+                        </h2>
+                    </div>
+                    <div class="text-xs text-slate-500 font-semibold">
+                        Aralık: <strong id="partBannerDate" class="text-slate-800">-</strong>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white">
+                    <table class="w-full text-left border-collapse bg-white text-xs min-w-max">
+                        <thead>
+                            <tr id="participationHeaderRow" class="bg-amber-50/90 text-amber-950 font-extrabold sticky top-0 z-30">
+                            </tr>
+                        </thead>
+                        <tbody id="participationStudentTableBody" class="divide-y divide-slate-100 font-semibold">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: RAPORLAR & ANALİZLER MODÜLÜ                      -->
+    <!-- ========================================================= -->
+    <div id="moduleRaporlarWrapper" class="flex-1 flex flex-col overflow-hidden hidden">
+        <div class="toolbar">
+            <div class="flex items-center gap-1.5 bg-indigo-50/80 px-2.5 py-1 rounded-2xl border border-indigo-200/60">
+                <i class="fa-solid fa-chart-pie text-indigo-600 text-xs"></i>
+                <select id="reportModuleSelect" onchange="renderReportsView()" class="bg-transparent text-indigo-900 font-extrabold text-xs py-1 focus:outline-none cursor-pointer">
+                    <option value="sinif">Sınıf Değerlendirme Raporu</option>
+                    <option value="konusma">Konuşma Sınavı Raporu</option>
+                    <option value="katilim">Ders Katılımı Raporu</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 hidden sm:inline">Sınıf: <span id="reportActiveClassName" class="text-indigo-700 font-extrabold">8-E</span></span>
+                <button onclick="exportFullClassWorkbook()" class="app-btn-press bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Tüm Sınıf Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="flex-1 overflow-auto bg-app p-3 md:p-4 space-y-4 pb-28">
+            <!-- Sınıf Geneli Özet Kartları -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="app-card p-3.5 bg-white">
+                    <div class="text-[11px] font-semibold text-slate-400">Toplam Öğrenci</div>
+                    <div class="text-lg font-extrabold text-slate-800 mt-1" id="repStatTotalStudents">0</div>
+                </div>
+                <div class="app-card p-3.5 bg-white">
+                    <div class="text-[11px] font-semibold text-slate-400">Aktif Kayıt / Sütun</div>
+                    <div class="text-lg font-extrabold text-indigo-600 mt-1" id="repStatColumns">0</div>
+                </div>
+                <div class="app-card p-3.5 bg-white">
+                    <div class="text-[11px] font-semibold text-slate-400">Ortalama Başarı / Puan</div>
+                    <div class="text-lg font-extrabold text-teal-600 mt-1" id="repStatAverage">-</div>
+                </div>
+                <div class="app-card p-3.5 bg-white">
+                    <div class="text-[11px] font-semibold text-slate-400">Genel Durum</div>
+                    <div class="text-lg font-extrabold text-sky-600 mt-1" id="repStatStatus">İyi</div>
+                </div>
+            </div>
+
+            <!-- Öğrenci Bazlı İnceleme Bölümü -->
+            <div class="app-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-user-graduate text-indigo-600"></i>
+                        <span>Öğrenci Bazlı Performans & İstatistikler</span>
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <select id="reportStudentSelect" onchange="renderStudentReportCard()" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none cursor-pointer">
+                        </select>
+                    </div>
+                </div>
+
+                <div id="studentReportContent" class="pt-2">
+                    <!-- Dinamik Öğrenci Rapor Kartı -->
+                </div>
+            </div>
+
+            <!-- Sınıf Bazlı Kitap Okuma Raporu -->
+            <div class="app-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open-reader text-emerald-600"></i>
+                        <span>Sınıf Kitap Okuma Raporu (<span id="bookReportClassLabel">8-E</span>)</span>
+                    </h3>
+                    <button onclick="exportBookReportToExcel()" class="app-btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Kitap Raporu Excel</span>
+                    </button>
+                </div>
+                <div id="classBookReportContainer" class="overflow-x-auto">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: KİTAP OKUMA TAKİBİ & KAREKOD MODÜLÜ              -->
+    <!-- ========================================================= -->
+    <div id="moduleKitapWrapper" class="flex-1 flex flex-col overflow-hidden hidden">
+        <div class="toolbar">
+            <div class="flex items-center gap-1.5 bg-emerald-50/80 px-2.5 py-1.5 rounded-2xl border border-emerald-200/60">
+                <i class="fa-solid fa-book text-emerald-600 text-xs"></i>
+                <span class="text-emerald-950 font-extrabold text-xs">Kitap Okuma Takibi</span>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="openBookFormModal()" class="app-btn-press bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Kitap Ekle</span>
+                </button>
+                <button onclick="openQrSystemModal('scan')" class="app-btn-press bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>QR Okut</span>
+                </button>
+                <button onclick="exportBookReportToExcel()" class="app-btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <main class="flex-1 overflow-auto bg-app p-3 md:p-4 space-y-4 pb-28">
+            <div class="max-w-5xl mx-auto space-y-4">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="app-card p-3 text-center">
+                        <div class="text-[11px] font-semibold text-slate-400">Kayıt</div>
+                        <div class="text-lg font-extrabold text-slate-800" id="bookStatTotal">0</div>
+                    </div>
+                    <div class="app-card p-3 text-center">
+                        <div class="text-[11px] font-semibold text-slate-400">Okuyor</div>
+                        <div class="text-lg font-extrabold text-amber-600" id="bookStatReading">0</div>
+                    </div>
+                    <div class="app-card p-3 text-center">
+                        <div class="text-[11px] font-semibold text-slate-400">Bitirdi</div>
+                        <div class="text-lg font-extrabold text-emerald-600" id="bookStatDone">0</div>
+                    </div>
+                </div>
+
+                <div class="app-card p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-clipboard-check text-teal-600"></i>
+                                <span>Okuma Kayıtları (<span id="readingListClassTitle">8-E</span>)</span>
+                            </h4>
+                            <span id="readingSummaryStats" class="text-[11px] font-bold text-slate-500">0 Kayıt</span>
+                        </div>
+                        <button type="button" onclick="openManualReadingModal()" class="app-btn-press bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Elle Kayıt Ekle</span>
+                        </button>
+                    </div>
+                    <div id="studentBookReadingsContainer" class="overflow-x-auto -mx-1 px-1"></div>
+                </div>
+
+                <div class="app-card p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-barcode text-indigo-600"></i>
+                            <span>Kitap Kataloğu &amp; Karekodlar</span>
+                        </h4>
+                        <span id="catalogCountBadge" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">0 Kitap</span>
+                    </div>
+                    <input type="search" id="catalogSearchInput" oninput="renderBookTrackingModule()" placeholder="Kitap veya yazar ara..." class="field">
+                    <div id="bookCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (5 Butonlu Yapı)             -->
+    <!-- ========================================================= -->
+    <nav class="bottom-nav">
+        <div class="max-w-2xl mx-auto grid grid-cols-6 h-16 px-1">
+            <button id="navBtnYonetim" data-module="yonetim" onclick="switchModule('yonetim')" class="nav-btn">
+                <span class="nav-icon-box"><i class="fa-solid fa-house-chimney"></i></span>
+                <span class="nav-label">Ana Sayfa</span>
+            </button>
+            <button id="navBtnSinif" data-module="sinif" onclick="switchModule('sinif')" class="nav-btn">
+                <span class="nav-icon-box"><i class="fa-solid fa-table-cells"></i></span>
+                <span class="nav-label">Sınıf</span>
+            </button>
+            <button id="navBtnKonusma" data-module="konusma" onclick="switchModule('konusma')" class="nav-btn">
+                <span class="nav-icon-box"><i class="fa-solid fa-comments"></i></span>
+                <span class="nav-label">Konuşma</span>
+            </button>
+            <button id="navBtnKatilim" data-module="katilim" onclick="switchModule('katilim')" class="nav-btn">
+                <span class="nav-icon-box"><i class="fa-solid fa-hand-holding-heart"></i></span>
+                <span class="nav-label">Katılım</span>
+            </button>
+            <button id="navBtnKitap" data-module="kitap" onclick="switchModule('kitap')" class="nav-btn">
+                <span class="nav-icon-box"><i class="fa-solid fa-book"></i></span>
+                <span class="nav-label">Kitap</span>
+            </button>
+            <button id="navBtnRaporlar" data-module="raporlar" onclick="switchModule('raporlar')" class="nav-btn">
+                <span class="nav-icon-box"><i class="fa-solid fa-chart-pie"></i></span>
+                <span class="nav-label">Rapor</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- DYNAMIC FLYING STUDENT NAME TOOLTIP -->
+    <div id="flyingStudentTooltip" class="fixed pointer-events-none z-[100] opacity-0 scale-95 transform -translate-x-1/2 -translate-y-full mb-3">
+        <div class="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2">
+            <i class="fa-solid fa-user-graduate text-teal-300 text-xs"></i>
+            <span id="flyingStudentNameText"></span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: KİTAP EKLEME / DÜZENLEME MODALI                     -->
+    <!-- ========================================================= -->
+    <div id="bookFormModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[70] flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <form id="bookFormElement" onsubmit="event.preventDefault(); saveBookCatalogItem();" class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100 select-text">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 id="bookFormModalTitle" class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-book-medical text-emerald-600"></i>
+                    <span>Yeni Kitap Ekle</span>
+                </h3>
+                <button type="button" onclick="closeBookFormModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 mb-5">
+                <input type="hidden" id="bookEditIdInput" value="">
+                <div>
+                    <label for="bookInputTitle" class="block text-xs font-bold text-slate-600 mb-1">Kitap Adı *</label>
+                    <input type="text" id="bookInputTitle" required placeholder="Örn: Küçük Prens" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-bold select-text focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="bookInputAuthor" class="block text-xs font-bold text-slate-600 mb-1">Yazar Adı *</label>
+                        <input type="text" id="bookInputAuthor" required placeholder="Örn: Antoine de Saint-Exupéry" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-semibold select-text focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label for="bookInputPages" class="block text-xs font-bold text-slate-600 mb-1">Sayfa Sayısı *</label>
+                        <input type="number" id="bookInputPages" min="1" required placeholder="Örn: 112" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-bold select-text focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="bookInputPublisher" class="block text-xs font-bold text-slate-600 mb-1">Yayınevi / Açıklama (Opsiyonel)</label>
+                    <input type="text" id="bookInputPublisher" placeholder="Örn: Can Yayınları" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-semibold select-text focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeBookFormModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition">İptal</button>
+                <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl transition">Kaydet &amp; QR Hazırla</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: KİTAP KAREKOD (QR) SİSTEMİ (OKUTMA & ÜRETME)        -->
+    <!-- ========================================================= -->
+    <div id="qrSystemModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-qrcode text-indigo-600"></i>
+                    Kitap Karekod (QR) Okuma Sistemi
+                </h3>
+                <button onclick="closeQrSystemModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- QR Sekmeleri -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl mb-4">
+                <button id="qrTabScanBtn" onclick="switchQrTab('scan')" class="flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-white text-indigo-700 shadow-2xs">
+                    <i class="fa-solid fa-camera mr-1"></i> Kitap QR Okut
+                </button>
+                <button id="qrTabGenerateBtn" onclick="switchQrTab('generate')" class="flex-1 py-2 rounded-xl text-xs font-bold transition text-slate-500 hover:text-slate-700">
+                    <i class="fa-solid fa-book-open mr-1"></i> Kitap Karekodu Göster
+                </button>
+            </div>
+
+            <!-- SEKME 1: KİTAP KAREKODU OKUT -->
+            <div id="qrTabScanContent" class="space-y-3">
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-3 space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-bold text-indigo-950 mb-1">Okuyan Öğrenci:</label>
+                            <select id="qrScanStudentSelect" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none truncate"></select>
+                        </div>
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-bold text-indigo-950 mb-1">İşlem / Tarih:</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <select id="qrScanActionSelect" class="w-full min-w-0 bg-white border border-slate-200 rounded-xl px-2 py-2 text-[11px] font-bold text-slate-700 focus:outline-none truncate">
+                                    <option value="auto">Otomatik (Başlat/Bitir)</option>
+                                    <option value="start">Başladı</option>
+                                    <option value="complete">Bitirdi</option>
+                                </select>
+                                <input type="date" id="qrScanDateInput" class="w-full min-w-0 bg-white border border-slate-200 rounded-xl px-2 py-2 text-[11px] font-bold text-slate-700 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="qrReaderBox" class="w-full rounded-2xl overflow-hidden bg-slate-900 min-h-[210px] flex items-center justify-center text-slate-300 text-xs">
+                        Kitap üzerindeki karekodu okutmak için kamerayı başlatın veya aşağıdan kitap QR kodunu seçip test edin.
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="startQrCameraBtn" onclick="startQrScanner()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-video"></i>
+                            <span>Kamerayı Başlat</span>
+                        </button>
+                        <button id="stopQrCameraBtn" onclick="stopQrScanner()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl transition hidden">
+                            Durdur
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manuel / Hızlı Kitap QR Test -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
+                    <label class="block text-[11px] font-bold text-slate-600">Kitap QR Kodu ile Hızlı İşlem (Kayıtlı Kitap Seçin veya Kod Girin)</label>
+                    <div class="flex items-center gap-2">
+                        <select id="qrQuickBookSelect" onchange="syncManualQrFromBookSelect()" class="bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-slate-700 focus:outline-none max-w-[155px]"></select>
+                        <input type="text" id="qrManualPayloadInput" placeholder="BOOK|bk_..." class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-800 focus:outline-none">
+                        <button onclick="processScannedQrPayload(document.getElementById('qrManualPayloadInput').value)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
+                            Okut
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 2: KİTAP KAREKODU GÖSTER -->
+            <div id="qrTabGenerateContent" class="space-y-3 hidden">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label class="block text-[11px] font-bold text-slate-600">Karekodu Görüntülenecek Kitap</label>
+                            <button type="button" onclick="openA4BookQrPrintModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-[11px] px-2.5 py-1 rounded-xl transition flex items-center gap-1 shadow-2xs">
+                                <i class="fa-solid fa-print"></i>
+                                <span>A4 Liste Çıktısı</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <select id="qrGenBookSelect" onchange="updateGeneratedQrPreview()" class="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none"></select>
+                            <button onclick="openBookFormModal()" title="Yeni Kitap Ekle" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition shrink-0">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                            <button onclick="editSelectedQrBook()" title="Seçili Kitabı Düzenle" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition shrink-0">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteSelectedQrBook()" title="Seçili Kitabı Sil" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition shrink-0">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="qrBookInfoBox" class="bg-white border border-slate-200/80 rounded-xl p-2.5 text-xs text-slate-600 space-y-0.5"></div>
+
+                    <div class="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-2xl p-4 mt-2">
+                        <div id="qrCodeCanvasTarget" class="flex items-center justify-center"></div>
+                        <p id="qrPayloadPreviewText" class="text-[10px] font-mono text-slate-500 mt-2.5 break-all text-center"></p>
+                    </div>
+                </div>
+
+                <!-- Karekod Ekranında Doğrudan Kitap Ekle / Düzenle / Sil Listesi -->
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-emerald-600"></i>
+                            <span>Karekod Kitap Yönetimi</span>
+                        </h4>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openA4BookQrPrintModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px] px-2.5 py-1 rounded-xl transition">
+                                <i class="fa-solid fa-file-lines mr-1"></i>A4 Liste
+                            </button>
+                            <button type="button" onclick="openBookFormModal()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] px-2.5 py-1 rounded-xl transition">
+                                + Yeni Kitap
+                            </button>
+                        </div>
+                    </div>
+                    <div id="qrModalBookManageList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+                <button onclick="closeQrSystemModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: A4 KİTAP KAREKOD LİSTESİ & YAZDIRMA ÖNİZLEME        -->
+    <!-- ========================================================= -->
+    <div id="a4BookQrModal" class="modal fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[75] flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-4xl w-full p-5 sm:p-6 border border-slate-100 max-h-[92vh] flex flex-col">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 mb-3 shrink-0">
+                <div>
+                    <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-print text-amber-600"></i>
+                        <span>A4 Kitap Karekod Etiket Listesi</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-500 font-medium">
+                        Kayıtlı kitapların karekodları A4 kağıdına etiket düzeninde sıralanır; kesip kitaplara yapıştırabilirsiniz.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="printA4BookQrSheet()" class="app-btn-press bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-2xl transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-print"></i>
+                        <span>A4 Yazdır</span>
+                    </button>
+                    <button type="button" onclick="closeA4BookQrPrintModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto bg-slate-100/80 p-3 sm:p-5 rounded-2xl border border-slate-200/80">
+                <div class="bg-white mx-auto max-w-[210mm] min-h-[240mm] p-4 sm:p-6 rounded-xl shadow-xs border border-slate-200">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-4">
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700" id="a4ModalSchoolMeta">2026/2027 • TÜRKÇE DERSİ • 8-E SINIFI</div>
+                            <h4 class="text-sm font-extrabold text-slate-800">Kitaplık Karekod Etiket Sayfası (Kes &amp; Yapıştır)</h4>
+                        </div>
+                        <span id="a4ModalBookCount" class="text-[11px] font-extrabold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0 Kitap</span>
+                    </div>
+                    <div id="a4ModalQrPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YAZDIRMA ANINDA TAM SAYFA A4 ÇIKTISI İÇİN GİZLİ KATMAN -->
+    <div id="a4BookQrPrintSheet" aria-hidden="true">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">
+            <div>
+                <div id="a4PrintMetaLine" style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;"></div>
+                <div style="font-size:14px;font-weight:800;color:#0f172a;">KİTAP KAREKOD ETİKET LİSTESİ (A4)</div>
+            </div>
+            <div id="a4PrintCountLine" style="font-size:11px;font-weight:700;color:#334155;"></div>
+        </div>
+        <div id="a4PrintQrGrid" class="a4-qr-grid"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: SESLİ KOMUT ASİSTANI                               -->
+    <!-- ========================================================= -->
+    <div id="voiceCommandModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-microphone-lines text-rose-600"></i>
+                    Sesli Komut Asistanı
+                </h3>
+                <button onclick="closeVoiceCommandModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3.5">
+                <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3.5 text-center space-y-2">
+                    <button id="voiceRecordToggleBtn" onclick="toggleVoiceRecognition()" class="app-btn-press mx-auto w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xl shadow-md transition">
+                        <i id="voiceRecordIcon" class="fa-solid fa-microphone"></i>
+                    </button>
+                    <p id="voiceStatusLabel" class="text-xs font-extrabold text-rose-900">Mikrofona dokunup komut söyleyin</p>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Örnek: <strong>"Ali Yılmaz ödev artı"</strong>, <strong>"Ayşe Kaya kitap yok"</strong> veya <strong>"Burak Demir gelmedi"</strong>
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Algılanan / Yazılan Komut</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="voiceCommandInput" placeholder="Örn: Ali Yılmaz ödev artı" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none">
+                        <button onclick="executeVoiceCommandText(document.getElementById('voiceCommandInput').value)" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
+                            Uygula
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+                <button onclick="closeVoiceCommandModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPOVER CELL EVALUATION SELECTION MENU -->
+    <div id="symbolMenu" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 max-w-sm w-full p-5 transform transition-all">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-teal-600"></i>
+                    <h3 class="font-extrabold text-slate-800 text-sm">Değerlendirme Seçin</h3>
+                </div>
+                <button onclick="closeSymbolMenu()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="py-3">
+                <div id="activeCellInfo" class="text-xs font-bold px-3 py-2 rounded-2xl bg-slate-50 text-slate-700 mb-3 text-center border border-slate-200/70">
+                </div>
+
+                <div id="symbolGrid" class="grid grid-cols-4 gap-2">
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button id="symbolMenuExtraBtn" onclick="markAllAbsentForStudentDate()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3 py-2.5 rounded-2xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-xmark"></i>
+                    <span>Tümüne 'G'</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearCurrentCell()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-2xl transition flex items-center gap-1">
+                        <i class="fa-solid fa-eraser"></i>
+                        <span>Temizle</span>
+                    </button>
+                    <button onclick="closeSymbolMenu()" class="bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-2xl transition">
+                        Kapat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPOVER BATCH COLUMN EVALUATION MENU -->
+    <div id="batchColumnMenu" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 max-w-sm w-full p-5 transform transition-all">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-users-rectangle text-teal-600"></i>
+                    <h3 class="font-extrabold text-slate-800 text-sm">Toplu Sütun Girişi</h3>
+                </div>
+                <button onclick="closeBatchColumnMenu()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="py-3">
+                <div id="activeBatchInfo" class="text-xs font-bold px-3 py-2 rounded-2xl bg-teal-50 text-teal-900 mb-3 text-center border border-teal-200/70">
+                </div>
+                <p class="text-[11px] text-slate-500 font-medium text-center mb-3">
+                    Seçtiğiniz sembolü bu sütundaki <strong>tüm öğrencilere</strong> tek tıkla uygulayın:
+                </p>
+
+                <div id="batchSymbolGrid" class="grid grid-cols-4 gap-2">
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+                <button onclick="closeBatchColumnMenu()" class="bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-2xl transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: HOMEWORK NOTE PER DATE -->
+    <div id="homeworkNoteModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-teal-600"></i>
+                    <span id="homeworkNoteDateTitle">Ödev Notu</span>
+                </h3>
+                <button onclick="closeHomeworkNoteModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                    Bu tarih için verilen ödev / ders notu:
+                </label>
+                <textarea id="inputHomeworkNote" rows="4" placeholder="Örn: Türkçe Ders Kitabı Sayfa 45-48 arası etkinlikler..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-medium focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:outline-none resize-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <button onclick="deleteHomeworkNote()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-2xl transition flex items-center gap-1">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Sil</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeHomeworkNoteModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition">İptal</button>
+                    <button onclick="saveHomeworkNote()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-2xl transition">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TEACHER & ACADEMIC YEAR SETTINGS -->
+    <div id="teacherModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-id-card-clip text-teal-600"></i>
+                    Öğretmen ve Ders Bilgileri
+                </h3>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3.5 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Öğretmen Adı Soyadı</label>
+                    <input type="text" id="inputTeacherName" placeholder="Örn: Ahmet Yılmaz" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-bold focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Eğitim Öğretim Yılı</label>
+                    <input type="text" id="inputAcademicYear" placeholder="Örn: 2026/2027" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-bold focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Ders Adı</label>
+                    <input type="text" id="inputLessonName" placeholder="Örn: TÜRKÇE DERSİ" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-2xl p-3 font-bold focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 focus:outline-none uppercase">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeTeacherModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition">İptal</button>
+                <button onclick="saveTeacherSettings()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-2xl transition">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CLASS MANAGEMENT -->
+    <div id="manageClassesModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-school text-sky-600"></i>
+                    Sınıf Yönetimi
+                </h3>
+                <button onclick="closeManageClassesModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="bg-sky-50/70 border border-sky-100 p-3.5 rounded-2xl mb-4">
+                <h4 class="text-xs font-extrabold text-sky-900 mb-2">Yeni Sınıf Ekle</h4>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="newClassInput" placeholder="Örn: 8-F, 7-A" class="flex-1 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2.5 font-bold uppercase focus:outline-none">
+                    <button onclick="handleAddNewClass()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                        Ekle
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Mevcut Sınıflar</h4>
+                <div id="classListContainer" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+                <button onclick="closeManageClassesModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: STUDENT LIST MANAGEMENT -->
+    <div id="studentModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-graduate text-indigo-600"></i>
+                    <span id="modalCurrentClassName" class="text-indigo-700">8-E</span> Öğrenci Listesi & Yönetimi
+                </h3>
+                <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- TAB SEÇİCİLER -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl mb-3">
+                <button id="studentTabSingleBtn" onclick="switchStudentTab('single')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-indigo-700 shadow-2xs">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Tekli Ekle / Sıralı Düzenle
+                </button>
+                <button id="studentTabBatchBtn" onclick="switchStudentTab('batch')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition text-slate-500 hover:text-slate-700">
+                    <i class="fa-solid fa-paste mr-1"></i> Toplu Ekle (Kopyala-Yapıştır)
+                </button>
+            </div>
+
+            <!-- SEKME 1: TEKLI EKLEME VE SIRALI LİSTE -->
+            <div id="studentTabSingleContent" class="space-y-3">
+                <div class="bg-indigo-50/70 border border-indigo-100 p-3 rounded-2xl">
+                    <h4 class="text-xs font-extrabold text-indigo-900 mb-1.5">Yeni Öğrenci Ekle</h4>
+                    <div class="grid grid-cols-12 gap-2">
+                        <input type="text" id="newStudentName" placeholder="Öğrenci Adı Soyadı" class="col-span-7 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2.5 font-semibold focus:outline-none">
+                        <div class="col-span-3 flex items-center gap-1 bg-white border border-slate-200 rounded-xl px-2">
+                            <span class="text-[10px] font-bold text-slate-400">Sıra:</span>
+                            <input type="number" id="newStudentOrder" min="1" value="1" class="w-full text-xs font-extrabold text-indigo-700 text-center focus:outline-none">
+                        </div>
+                        <button onclick="addStudent()" class="col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition">
+                            Ekle
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between px-1 mb-1.5">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase">Sıralı Öğrenci Listesi (Otomatik Güncellenir)</span>
+                    </div>
+                    <div id="studentsListModal" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 2: TOPLU KOPYALA-YAPIŞTIR -->
+            <div id="studentTabBatchContent" class="space-y-3 hidden">
+                <div class="bg-indigo-50/70 border border-indigo-100 p-3 rounded-2xl space-y-2">
+                    <h4 class="text-xs font-extrabold text-indigo-900">Toplu Öğrenci Listesi Yapıştır</h4>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        Excel veya herhangi bir listeden (alt alta gelecek şekilde) kopyaladığınız isimleri aşağıdaki kutuya yapıştırın. Sistem her satırı yeni bir öğrenci olarak otomatik kaydedecektir.
+                    </p>
+                    <textarea id="batchStudentTextarea" rows="5" placeholder="Ali Yılmaz&#10;Ayşe Kaya&#10;Burak Demir..." class="w-full bg-white border border-slate-200 rounded-2xl p-2.5 text-xs font-medium text-slate-800 focus:outline-none resize-none"></textarea>
+                    
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button onclick="addBatchStudents()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Toplu Listeyi Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+                <button onclick="closeStudentModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SPEAKING TOPICS MANAGEMENT -->
+    <div id="speakingTopicsModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-list-ul text-sky-600"></i>
+                    Konuşma Sınavı Konuları
+                </h3>
+                <button onclick="closeSpeakingTopicsModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-100 mb-4">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="newSpeakingTopicInput" placeholder="Yeni konuşma konusu yazın..." class="flex-1 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2.5 font-semibold focus:outline-none">
+                    <button onclick="addSpeakingTopic()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition">Ekle</button>
+                </div>
+            </div>
+
+            <div id="speakingTopicsList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 mb-4">
+            </div>
+
+            <div class="text-right pt-3 border-t border-slate-100">
+                <button onclick="closeSpeakingTopicsModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SPEAKING CRITERIA MANAGEMENT -->
+    <div id="speakingCriteriaModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-amber-500"></i>
+                    Konuşma Ölçütleri
+                </h3>
+                <button onclick="closeSpeakingCriteriaModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-200/70 mb-3">
+                <span class="text-xs font-bold text-slate-600">Başlık Yazı Boyutu:</span>
+                <select id="speakingCriteriaFontSizeSelect" onchange="updateSpeakingFontSize(this.value)" class="bg-white border border-slate-200 text-slate-800 text-xs font-bold rounded-xl p-1.5 focus:outline-none">
+                    <option value="9px">Çok Küçük (9px)</option>
+                    <option value="10px">Küçük (10px)</option>
+                    <option value="11px">Normal (11px)</option>
+                    <option value="12px">Büyük (12px)</option>
+                </select>
+            </div>
+
+            <div id="speakingCriteriaList" class="space-y-2 max-h-52 overflow-y-auto pr-1 mb-4">
+            </div>
+
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70 mb-4">
+                <h4 class="text-xs font-bold text-slate-600 mb-2">Yeni Ölçüt Ekle</h4>
+                <div class="grid grid-cols-12 gap-2">
+                    <input type="text" id="newSpeakingCritName" placeholder="Ölçüt Adı" class="col-span-8 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-semibold focus:outline-none">
+                    <input type="number" id="newSpeakingCritMax" value="10" min="1" max="100" class="col-span-2 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-extrabold text-center focus:outline-none">
+                    <button onclick="addSpeakingCriteria()" class="col-span-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition">Ekle</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                <button onclick="promptResetSpeakingCriteria()" class="text-xs text-rose-500 hover:underline font-bold">Varsayılana Sıfırla</button>
+                <button onclick="closeSpeakingCriteriaModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DERS KATILIM CRITERIA MANAGEMENT -->
+    <div id="participationCriteriaModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-heart text-amber-500"></i>
+                    Ders Katılım Ölçütleri
+                </h3>
+                <button onclick="closeParticipationCriteriaModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div id="participationCriteriaList" class="space-y-2 max-h-60 overflow-y-auto pr-1 mb-4">
+            </div>
+
+            <div class="bg-amber-50/70 p-3 rounded-2xl border border-amber-100 mb-4">
+                <h4 class="text-xs font-bold text-amber-900 mb-2">Yeni Katılım Ölçütü Ekle</h4>
+                <div class="grid grid-cols-12 gap-2">
+                    <input type="text" id="newPartCritName" placeholder="Ölçüt Adı" class="col-span-8 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-semibold focus:outline-none">
+                    <input type="number" id="newPartCritMax" value="10" min="1" max="100" class="col-span-2 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-extrabold text-center focus:outline-none">
+                    <button onclick="addParticipationCriteria()" class="col-span-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition">Ekle</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                <button onclick="promptResetParticipationCriteria()" class="text-xs text-rose-500 hover:underline font-bold">Varsayılana Sıfırla</button>
+                <button onclick="closeParticipationCriteriaModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DAILY EVALUATION CRITERIA MANAGEMENT -->
+    <div id="criteriaModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-teal-600"></i>
+                    Sınıf Değerlendirme Ölçütleri
+                </h3>
+                <button onclick="closeCriteriaModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div id="criteriaList" class="space-y-2 mb-5 max-h-48 overflow-y-auto pr-1">
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                <h4 class="text-xs font-bold text-slate-600 mb-2">Yeni Ölçüt Ekle</h4>
+                <div class="flex items-center gap-2 mb-2">
+                    <input type="text" id="newCriteriaName" placeholder="Ölçüt adı" class="flex-1 bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-semibold focus:outline-none">
+                    <select id="newCriteriaColor" class="bg-white border border-slate-200 text-slate-800 text-xs font-bold rounded-xl p-2">
+                        <option value="cyan">Turkuaz</option>
+                        <option value="blue">Mavi</option>
+                        <option value="emerald">Yeşil</option>
+                        <option value="amber">Kehribar</option>
+                        <option value="purple">Mor</option>
+                        <option value="rose">Kırmızı</option>
+                    </select>
+                </div>
+                <button onclick="addNewCriteria()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs py-2.5 rounded-xl transition">
+                    Ölçüt Ekle
+                </button>
+            </div>
+
+            <div class="mt-4 text-right">
+                <button onclick="closeCriteriaModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SYMBOLS MANAGEMENT -->
+    <div id="symbolModal" class="modal fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-icons text-sky-600"></i>
+                    Sembol Yönetimi
+                </h3>
+                <button onclick="closeSymbolModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div id="symbolsListContainer" class="grid grid-cols-2 gap-2 mb-5 max-h-48 overflow-y-auto pr-1">
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                <h4 class="text-xs font-bold text-slate-600 mb-2">Yeni Sembol Tanımla</h4>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <input type="text" id="newSymText" placeholder="Sembol (+, -, ✓)" class="bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-extrabold text-center focus:outline-none">
+                    <input type="text" id="newSymLabel" placeholder="Açıklama" class="bg-white border border-slate-200 text-slate-800 text-xs rounded-xl p-2 font-semibold focus:outline-none">
+                </div>
+                <div class="flex items-center gap-2 mb-2">
+                    <select id="newSymColor" class="w-full bg-white border border-slate-200 text-slate-800 text-xs font-bold rounded-xl p-2">
+                        <option value="emerald">Yeşil (Pozitif)</option>
+                        <option value="rose">Kırmızı (Negatif)</option>
+                        <option value="amber">Sarı (Kısmi)</option>
+                        <option value="blue">Mavi (Bilgi)</option>
+                        <option value="indigo">İndigo</option>
+                        <option value="slate">Gri</option>
+                    </select>
+                </div>
+                <button onclick="addNewSymbol()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs py-2.5 rounded-xl transition">
+                    Sembol Ekle
+                </button>
+            </div>
+
+            <div class="mt-4 text-right">
+                <button onclick="closeSymbolModal()" class="px-5 py-2.5 bg-slate-800 text-white font-bold text-xs rounded-2xl transition">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM DIALOG -->
+    <div id="confirmModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[60] flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 border border-slate-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div>
+                    <h3 id="confirmModalTitle" class="font-extrabold text-slate-800 text-sm">Onay Gerekli</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Devam etmek istiyor musunuz?</p>
+                </div>
+            </div>
+            <p id="confirmModalMessage" class="text-xs text-slate-600 mb-5 leading-relaxed bg-slate-50 p-3 rounded-2xl">
+            </p>
+            <div class="flex items-center justify-end gap-2">
+                <button id="confirmModalCancelBtn" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition">
+                    İptal
+                </button>
+                <button id="confirmModalActionBtn" class="px-4 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-2xl transition">
+                    Onayla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DOSYA KAYDET / PAYLAŞ -->
+    <div id="fileSaveModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[80] flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-sm w-full p-5 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center gap-3 mb-4">
+                <div id="fileSaveIcon" class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-file-excel"></i></div>
+                <div class="min-w-0">
+                    <h3 class="font-extrabold text-slate-800 text-sm">Dosya hazır</h3>
+                    <p id="fileSaveName" class="text-[11px] font-semibold text-slate-500 break-all"></p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+                <button onclick="fileSaveDownload()" class="app-btn-press w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-download"></i><span>Telefona İndir</span>
+                </button>
+                <button id="fileSaveShareBtn" onclick="fileSaveShare()" class="app-btn-press w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-share-nodes"></i><span>Paylaş (WhatsApp, Drive, E-posta…)</span>
+                </button>
+                <button onclick="closeFileSaveModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-2xl transition">Vazgeç</button>
+            </div>
+            <p class="text-[10.5px] text-slate-400 font-medium mt-3 leading-relaxed">İndirilen dosyalar telefonun <strong>İndirilenler (Download)</strong> klasörüne kaydedilir. Bilgisayara atmak için “Paylaş” ile kendinize WhatsApp/e-posta ile gönderebilirsiniz.</p>
+        </div>
+    </div>
+
+    <!-- MODAL: ELLE OKUMA KAYDI -->
+    <div id="manualReadingModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[70] flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <form onsubmit="event.preventDefault(); saveManualReading();" class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check text-teal-600"></i>
+                    <span>Okuma Kaydı Ekle</span>
+                </h3>
+                <button type="button" onclick="closeManualReadingModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Öğrenci</label>
+                    <select id="manualReadingStudent" class="field"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kitap</label>
+                    <select id="manualReadingBook" class="field"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Durum</label>
+                        <select id="manualReadingStatus" class="field">
+                            <option value="start">Okumaya başladı</option>
+                            <option value="complete">Bitirdi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tarih</label>
+                        <input type="date" id="manualReadingDate" class="field">
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeManualReadingModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition">İptal</button>
+                <button type="submit" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-2xl transition">Kaydet</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL: METİN GİRİŞİ (yeniden adlandırma vb.) -->
+    <div id="promptModal" class="modal fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[85] flex items-center justify-center hidden p-4">
+        <form onsubmit="event.preventDefault(); submitPromptModal();" class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 border border-slate-100">
+            <h3 id="promptModalTitle" class="font-extrabold text-slate-800 text-sm mb-1">Düzenle</h3>
+            <p id="promptModalMessage" class="text-[11px] text-slate-500 font-medium mb-3"></p>
+            <input type="text" id="promptModalInput" class="field mb-4" autocomplete="off">
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closePromptModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition">İptal</button>
+                <button type="submit" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-2xl transition">Kaydet</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- GÜNCELLEME BANDI -->
+    <div id="updateBanner" class="hidden fixed inset-x-3 z-[90] max-w-md mx-auto bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);">
+        <i class="fa-solid fa-wand-magic-sparkles text-teal-300"></i>
+        <div class="flex-1 text-xs font-bold">Yeni sürüm hazır</div>
+        <button onclick="applyAppUpdate()" class="bg-teal-500 hover:bg-teal-400 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">Güncelle</button>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast-wrap" role="status" aria-live="polite">
+        <div class="bg-slate-800/95 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 max-w-[92vw]">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
+            <span id="toastText" class="text-xs font-bold leading-snug">İşlem tamamlandı.</span>
+        </div>
+    </div>
